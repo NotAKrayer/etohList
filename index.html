@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tower Checklist</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f0f1a;
+            color: #e0e0e0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Left Panel - Tower List */
+        .tower-list-panel {
+            width: 45%;
+            background: #1a1a2e;
+            border-right: 2px solid #2d2d44;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            background: #252540;
+            padding: 15px 20px;
+            border-bottom: 1px solid #2d2d44;
+        }
+
+        .panel-header h2 {
+            color: #a0a0ff;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .search-box {
+            padding: 10px 20px;
+            background: #1a1a2e;
+            border-bottom: 1px solid #2d2d44;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 8px 12px;
+            background: #2d2d44;
+            border: 1px solid #3d3d5c;
+            border-radius: 4px;
+            color: #e0e0e0;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-box input:focus {
+            border-color: #6a6aff;
+        }
+
+        .tower-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .tower-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .tower-list::-webkit-scrollbar-track {
+            background: #1a1a2e;
+        }
+
+        .tower-list::-webkit-scrollbar-thumb {
+            background: #3d3d5c;
+            border-radius: 4px;
+        }
+
+        .tower-item {
+            display: flex;
+            padding: 10px 15px;
+            margin-bottom: 4px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tower-item:hover {
+            background: #2d2d44;
+        }
+
+        .tower-item.active {
+            background: #3d3d5c;
+            border-left: 3px solid #6a6aff;
+        }
+
+        /* Checkbox Style */
+        .tower-check {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #6a6aff;
+            flex-shrink: 0;
+            color: black;
+        }
+
+        .tower-rank {
+            font-weight: 700;
+            min-width: 45px;
+            font-size: 14px;
+            text-align: left;
+        }
+
+        .tower-name {
+            flex: 1;
+            color: #d0d0ff;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tower-difficulty {
+            font-weight: 700;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        /* Right Panel - Details */
+        .details-panel {
+            width: 55%;
+            background: #0f0f1a;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .details-header {
+            padding: 30px;
+            background: #1a1a2e;
+            border-bottom: 2px solid #2d2d44;
+        }
+
+        .details-header h1 {
+            color: #ffffff;
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .difficulty-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            color: #b0b0d0;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .filter-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #6a6aff;
+        }
+
+        .sort-section {
+            margin-top: 15px;
+        }
+
+        .sort-section label {
+            color: #b0b0d0;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+
+        .sort-section select {
+            padding: 8px 15px;
+            background: #2d2d44;
+            border: 1px solid #3d3d5c;
+            border-radius: 4px;
+            color: #e0e0e0;
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .tower-details {
+            padding: 30px;
+        }
+
+        .detail-card {
+            background: #1a1a2e;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .detail-title {
+            color: #a0a0ff;
+            font-size: 16px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 12px;
+            font-size: 14px;
+            align-items: center;
+        }
+
+        .detail-label {
+            color: #8080a0;
+            min-width: 120px;
+        }
+
+        .detail-value {
+            color: #e0e0e0;
+        }
+
+        .detail-value.highlight {
+            font-weight: 600;
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+            color: white;
+        }
+        
+        .diff-insane { color: #0000FF; text-shadow: 0 0 2px rgba(0,0,255,0.5); }
+        .diff-extreme { color: #028AFF; }
+        .diff-terrifying { color: #00FFFF; }
+        .diff-catastrophic { color: #FFFFFF; text-shadow: 0 0 5px rgba(255,255,255,0.8); }
+        .diff-horrific { color: #9691FF; }
+        .diff-unreal { color: #4B00C8; text-shadow: 0 0 5px rgba(75,0,200,0.6); }
+        .diff-nil { 
+            color: rgb(94, 94, 98); 
+            text-shadow: 0 0 2px rgba(94,94,98,0.5);
+        }
+        .diff-error {
+            color: rgb(86, 36, 36);
+        }
+        .diff-literal {
+            color: rgb(32, 58, 86);
+        }
+
+        /* Badges Backgrounds */
+        .badge-insane { background: #0000FF; }
+        .badge-extreme { background: #028AFF; color: black; }
+        .badge-terrifying { background: #00FFFF; color: black; }
+        .badge-catastrophic { background: #FFFFFF; color: black; }
+        .badge-horrific { background: #9691FF; }
+        .badge-unreal { background: #4B00C8; }
+        .badge-nil { background: rgb(94, 94, 98); }
+        .badge-error { background: rgb(86, 36, 36); }
+        .badge-literal { background: rgb(32, 58, 86); }
+
+        .no-selection {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #606080;
+            font-size: 18px;
+        }
+
+        .add-link-btn {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 15px;
+            background: #2d2d44;
+            color: #a0a0ff;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 13px;
+            border: 1px solid #3d3d5c;
+            transition: all 0.2s;
+        }
+        .add-link-btn:hover {
+            background: #3d3d5c;
+            color: white;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #6a6aff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5555cc;
+        }
+
+        .btn-secondary {
+            background: #3d3d5c;
+            color: #e0e0e0;
+        }
+
+        .btn-secondary:hover {
+            background: #4d4d6c;
+        }
+
+        .config-info {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #0f0f1a;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #b0b0d0;
+        }
+
+        .config-info code {
+            background: #2d2d44;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Left Panel -->
+        <div class="tower-list-panel">
+            <div class="panel-header">
+                <h2>Towers</h2>
+            </div>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search towers...">
+            </div>
+            <div class="tower-list" id="towerList"></div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="details-panel">
+            <div class="details-header">
+                <h1>The List</h1>
+                <div class="difficulty-filters">
+                    <div class="filter-group">
+                        <input type="checkbox" id="filterInsane" checked>
+                        <label for="filterInsane">Insane</label>
+                    </div>
+                    <div class="filter-group">
+                        <input type="checkbox" id="filterExtreme" checked>
+                        <label for="filterExtreme">Extreme</label>
+                    </div>
+                    <div class="filter-group">
+                        <input type="checkbox" id="filterTerrifying" checked>
+                        <label for="filterTerrifying">Terrifying</label>
+                    </div>
+                    <div class="filter-group">
+                        <input type="checkbox" id="filterCatastrophic" checked>
+                        <label for="filterCatastrophic">Catastrophic</label>
+                    </div>
+                    <div class="filter-group">
+                        <input type="checkbox" id="filterHorrific" checked>
+                        <label for="filterHorrific">Horrific</label>
+                    </div>
+                    <div class="filter-group">
+                        <input type="checkbox" id="filterUnreal" checked>
+                        <label for="filterUnreal">Unreal</label>
+                    </div>
+                    <!-- New Filters -->
+                    <div class="filter-group">
+                        <input type="checkbox" id="filterNil" checked>
+                        <label for="filterNil">Nil</label>
+                    </div>
+                    <div class="filter-group">
+                        <input type="checkbox" id="filterError" checked>
+                        <label for="filterError">Error</label>
+                    </div>
+                    <div class="filter-group">
+                        <input type="checkbox" id="filterLiteral" checked>
+                        <label for="filterLiteral">Literal</label>
+                    </div>
+                </div>
+                <div class="sort-section">
+                    <label for="sortBy">Sort by:</label>
+                    <select id="sortBy">
+                        <option value="difficulty">Difficulty</option>
+                        <option value="name">Name</option>
+                    </select>
+                </div>
+            </div>
+            <div class="tower-details" id="towerDetails">
+                <div class="no-selection">Select a tower to view details</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let defaultTowers = [
+            {
+                name: "S.T.O.N.E Facility: Reborn",
+                difficulty: 13.50,
+                difficultyType: "unreal",
+                id: "stone_r",
+                creator: "Unknown",
+                link: ""
+            },
+            {
+                name: "Tower of Monochromatic Haze",
+                difficulty: 13.45,
+                difficultyType: "unreal",
+                id: "tmh",
+                creator: "Unknown",
+                link: ""
+            },
+            {
+                name: "Tower of Impending Doom",
+                difficulty: 13.40,
+                difficultyType: "unreal",
+                id: "tod",
+                creator: "Unknown",
+                link: ""
+            },
+            {
+                name: "Tower of Wigglecore",
+                difficulty: 13.35,
+                difficultyType: "unreal",
+                id: "tow",
+                creator: "Unknown",
+                link: ""
+            },
+            {
+                name: "Tower of Spiralling Fates",
+                difficulty: 13.30,
+                difficultyType: "unreal",
+                id: "tosf",
+                creator: "Unknown",
+                link: ""
+            },
+            {
+                name: "Tower of DIH FATE",
+                difficulty: 12.43,
+                difficultyType: "horrific",
+                id: "toDF",
+                creator: "Unknown",
+                link: ""
+            }
+        ];
+
+        let towers = [];
+        let completedTowers = {};
+        let selectedTower = null;
+        let currentSort = 'difficulty';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderTowerList();
+            setupEventListeners();
+            document.getElementById('towerConfig').value = JSON.stringify(towers, null, 2);
+        });
+
+        function loadData() {
+            // Load towers from local storage or use default
+            const storedTowers = localStorage.getItem('sclp_towers');
+            if (storedTowers) {
+                try {
+                    towers = JSON.parse(storedTowers);
+                } catch (e) {
+                    towers = [...defaultTowers];
+                }
+            } else {
+                towers = [...defaultTowers];
+            }
+
+            // Load completion status
+            const storedCompleted = localStorage.getItem('sclp_completed');
+            if (storedCompleted) {
+                completedTowers = JSON.parse(storedCompleted);
+            }
+
+            // Sync completion status: remove IDs that no longer exist, add new ones as false
+            const currentIds = new Set(towers.map(t => t.id));
+            const newCompleted = {};
+            
+            currentIds.forEach(id => {
+                if (completedTowers[id] !== undefined) {
+                    newCompleted[id] = completedTowers[id];
+                } else {
+                    newCompleted[id] = false;
+                }
+            });
+
+            completedTowers = newCompleted;
+            saveCompletionStatus();
+        }
+
+        function saveCompletionStatus() {
+            localStorage.setItem('sclp_completed', JSON.stringify(completedTowers));
+        }
+
+        function saveData() {
+            localStorage.setItem('sclp_towers', JSON.stringify(towers));
+            saveCompletionStatus();
+        }
+
+        function setupEventListeners() {
+            // Search
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                renderTowerList(e.target.value);
+            });
+
+            // Sort
+            document.getElementById('sortBy').addEventListener('change', (e) => {
+                currentSort = e.target.value;
+                renderTowerList();
+                if(selectedTower) renderTowerDetails(); // Re-render details to update rank display if needed
+            });
+
+            // Filters
+            const types = ['Insane', 'Extreme', 'Terrifying', 'Catastrophic', 'Horrific', 'Unreal', 'Nil', 'Error', 'Literal'];
+            types.forEach(type => {
+                const el = document.getElementById(`filter${type}`);
+                if(el) {
+                    el.addEventListener('change', () => {
+                        renderTowerList();
+                    });
+                }
+            });
+        }
+
+        function getDifficultyClass(type) {
+            return `diff-${type}`;
+        }
+        
+        function getBadgeClass(type) {
+            return `badge-${type}`;
+        }
+
+        function getDifficultyLabel(type) {
+            const labels = {
+                insane: 'Insane',
+                extreme: 'Extreme',
+                terrifying: 'Terrifying',
+                catastrophic: 'Catastrophic',
+                horrific: 'Horrific',
+                unreal: 'Unreal',
+                nil: 'Nil',
+                error: 'Error',
+                literal: 'Literal'
+            };
+            return labels[type] || type;
+        }
+
+        function filterTowers(searchTerm = '') {
+            const filters = {
+                insane: document.getElementById('filterInsane').checked,
+                extreme: document.getElementById('filterExtreme').checked,
+                terrifying: document.getElementById('filterTerrifying').checked,
+                catastrophic: document.getElementById('filterCatastrophic').checked,
+                horrific: document.getElementById('filterHorrific').checked,
+                unreal: document.getElementById('filterUnreal').checked,
+                nil: document.getElementById('filterNil').checked,
+                error: document.getElementById('filterError').checked,
+                literal: document.getElementById('filterLiteral').checked
+            };
+
+            return towers.filter(tower => {
+                const matchesSearch = tower.name.toLowerCase().includes(searchTerm.toLowerCase());
+                const matchesFilter = filters[tower.difficultyType];
+                return matchesSearch && matchesFilter;
+            });
+        }
+
+        function sortTowers(towerList) {
+            return [...towerList].sort((a, b) => {
+                if (currentSort === 'difficulty') return b.difficulty - a.difficulty; // High to Low
+                if (currentSort === 'name') return a.name.localeCompare(b.name);
+                return 0;
+            });
+        }
+
+        function renderTowerList(searchTerm = '') {
+            const listContainer = document.getElementById('towerList');
+            const filtered = filterTowers(searchTerm);
+            const sorted = sortTowers(filtered);
+
+            listContainer.innerHTML = sorted.map((tower, index) => {
+                const rank = index + 1;
+                const diffClass = getDifficultyClass(tower.difficultyType);
+                const isChecked = completedTowers[tower.id] || false;
+
+                return `
+                <div class="tower-item ${selectedTower && selectedTower.id === tower.id ? 'active' : ''}" 
+                     onclick="selectTower('${tower.id}')">
+                    <input type="checkbox" class="tower-check" 
+                           ${isChecked ? 'checked' : ''} 
+                           onclick="event.stopPropagation(); toggleComplete('${tower.id}')">
+                    
+                    <span class="tower-rank ${diffClass}">#${rank}</span>
+                    <span class="tower-name">${tower.name}</span>
+                    <span class="tower-difficulty ${diffClass}">${tower.difficulty.toFixed(2)}</span>
+                </div>
+            `}).join('');
+        }
+
+        function toggleComplete(id) {
+            completedTowers[id] = !completedTowers[id];
+            saveCompletionStatus();
+            // Re-render to ensure visual consistency if needed, though checkbox handles itself
+            // We don't re-render the whole list to keep scroll position, but we might need to update rank colors if filtering changes? 
+            // No, rank color depends on difficulty, which doesn't change.
+        }
+
+        function selectTower(id) {
+            selectedTower = towers.find(t => t.id === id);
+            renderTowerList(document.getElementById('searchInput').value);
+            renderTowerDetails();
+        }
+
+        function renderTowerDetails() {
+            const container = document.getElementById('towerDetails');
+            
+            if (!selectedTower) {
+                container.innerHTML = '<div class="no-selection">Select a tower to view details</div>';
+                return;
+            }
+
+            // Calculate dynamic rank based on current full list sort
+            const allSorted = sortTowers(filterTowers('')); // Get full sorted list based on current filters/sort
+            const rank = allSorted.findIndex(t => t.id === selectedTower.id) + 1;
+
+            const diffClass = getDifficultyClass(selectedTower.difficultyType);
+            const badgeClass = getBadgeClass(selectedTower.difficultyType);
+            const diffLabel = getDifficultyLabel(selectedTower.difficultyType);
+
+            let linkHtml = '';
+            if (selectedTower.link) {
+                linkHtml = `<a href="${selectedTower.link}" target="_blank" class="add-link-btn">Open Tower Link ↗</a>`;
+            } else {
+                linkHtml = `<div style="margin-top:10px; font-size:12px; color:#606080;">No link added.</div>`;
+            }
+
+            container.innerHTML = `
+                <div class="detail-card">
+                    <div class="detail-title">Tower Information</div>
+                    <div class="detail-row">
+                        <span class="detail-label">Name:</span>
+                        <span class="detail-value">${selectedTower.name}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Difficulty:</span>
+                        <span class="detail-value highlight ${diffClass}" style="font-size:16px;">${diffLabel} (${selectedTower.difficulty.toFixed(2)})</span>
+                        <span class="difficulty-badge ${badgeClass}">${diffLabel}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Current Rank:</span>
+                        <span class="detail-value ${diffClass}" style="font-weight:bold;">#${rank}</span>
+                        <span style="color:#606080; font-size:12px; margin-left:8px;">(Based on ${currentSort})</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Tower ID:</span>
+                        <span class="detail-value" style="font-family:monospace;">${selectedTower.id}</span>
+                    </div>
+                    ${selectedTower.creator ? `
+                    <div class="detail-row">
+                        <span class="detail-label">Creator:</span>
+                        <span class="detail-value">${selectedTower.creator}</span>
+                    </div>
+                    ` : ''}
+                    <div class="detail-row" style="flex-direction:column; align-items:flex-start;">
+                        <span class="detail-label" style="margin-bottom:5px;">Link:</span>
+                        ${linkHtml}
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
